@@ -3,28 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Python & Odoo Field Generator 🐾🐱✨</title>
+  <title>Odoo XML-RPC Code Generator 🐾🐱✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
   
   <style>
     :root {
-      /* Pastel Pink - Purple - Blue Palette */
-      --bg-color: #faf5ff;          /* Soft Lavender-Pink tint background */
+      --bg-color: #faf5ff;
       --card-bg: #ffffff;
-      --text-main: #2e1065;         /* Deep Purple-Navy text */
+      --text-main: #2e1065;
       --text-muted: #6b7280;
-      --border-color: #f3e8ff;       /* Soft Purple Border */
+      --border-color: #f3e8ff;
       
-      /* Accent Pastel Colors */
       --btn-primary-text: #581c87;
-      --btn-copy-bg: #dbeafe;        /* Pastel Blue */
+      --btn-copy-bg: #dbeafe;
       --btn-copy-text: #1e40af;
       --btn-copy-hover: #bfdbfe;
+
+      --btn-pink-bg: #fce7f3;
+      --btn-pink-text: #9d174d;
+      --btn-pink-hover: #fbcfe8;
       
       --code-bg: #faf7fd;
       --focus-glow: #c084fc;
+
+      --warn-bg: #fef9c3;
+      --warn-border: #fde047;
+      --warn-text: #854d0e;
     }
 
     body {
@@ -35,14 +41,14 @@
       margin: 0;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
       min-height: 100vh;
       box-sizing: border-box;
     }
 
     .container {
       width: 100%;
-      max-width: 820px;
+      max-width: 960px;
       background: var(--card-bg);
       padding: 32px;
       border-radius: 24px;
@@ -69,50 +75,82 @@
       font-weight: 300;
     }
 
-    .input-group {
-      display: flex;
-      gap: 12px;
+    .input-section {
       margin-bottom: 16px;
     }
 
-    .input-field {
-      flex: 1;
+    .quick-paste-card {
+      background-color: #fdf4ff;
+      border: 1.5px dashed #e9d5ff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .quick-paste-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-paste-card textarea {
+      height: 130px;
+      background-color: #ffffff;
+    }
+
+    .btn-split {
+      font-family: 'Kanit', sans-serif;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b21a8;
+      background-color: #f3e8ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-split:hover {
+      background-color: #d8b4fe;
+      color: #ffffff;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.8fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .input-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-col {
+      display: flex;
+      flex-direction: column;
     }
 
     label {
       display: block;
       font-weight: 500;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-main);
-      margin-bottom: 8px;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 10px 14px;
-      font-family: 'Fira Code', monospace;
-      font-size: 13px;
-      background-color: var(--code-bg);
-      border: 1.5px solid var(--border-color);
-      border-radius: 12px;
-      box-sizing: border-box;
-      color: #3b0764;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    input[type="text"]:focus {
-      border-color: var(--focus-glow);
-      background-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.25);
+      margin-bottom: 6px;
     }
 
     textarea {
       width: 100%;
-      height: 150px;
-      padding: 14px;
+      height: 180px;
+      padding: 12px;
       font-family: 'Fira Code', monospace;
-      font-size: 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
       background-color: var(--code-bg);
       border: 1.5px solid var(--border-color);
       border-radius: 14px;
@@ -121,23 +159,27 @@
       resize: vertical;
       transition: all 0.2s ease;
       outline: none;
-      margin-bottom: 16px;
     }
 
-    textarea:focus {
+    textarea:focus, input[type="text"]:focus, select:focus {
       border-color: var(--focus-glow);
       background-color: #ffffff;
       box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.25);
     }
 
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
     .btn-generate {
-      width: 100%;
+      flex: 1;
       padding: 13px;
       font-family: 'Kanit', sans-serif;
       font-size: 15px;
       font-weight: 500;
       color: var(--btn-primary-text);
-      /* Gradient Pink -> Purple -> Blue */
       background: linear-gradient(135deg, #fbcfe8 0%, #e9d5ff 50%, #dbeafe 100%);
       border: 1px solid #e9d5ff;
       border-radius: 14px;
@@ -156,7 +198,39 @@
       box-shadow: 0 6px 16px rgba(192, 132, 252, 0.35);
     }
 
-    .output-card {
+    .btn-add-calc {
+      font-family: 'Kanit', sans-serif;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--btn-pink-text);
+      background-color: var(--btn-pink-bg);
+      border: 1px solid #fbcfe8;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-add-calc:hover {
+      background-color: var(--btn-pink-hover);
+    }
+
+    .btn-remove {
+      font-family: 'Kanit', sans-serif;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #991b1b;
+      background: #fee2e2;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-remove:hover {
+      background: #fecaca;
+    }
+
+    .section-card {
       margin-top: 20px;
       background-color: var(--code-bg);
       border: 1px solid var(--border-color);
@@ -164,14 +238,16 @@
       padding: 16px;
     }
 
-    .output-header {
+    .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .output-title {
+    .section-title {
       font-size: 14px;
       font-weight: 500;
       color: var(--text-main);
@@ -209,7 +285,106 @@
       margin: 0;
       padding-top: 10px;
       border-top: 1px dashed var(--border-color);
-      max-height: 250px;
+      max-height: 360px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      color: #581c87;
+      font-weight: 500;
+      border-bottom: 1.5px solid #e9d5ff;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f3e8ff;
+      vertical-align: middle;
+    }
+
+    tr.warn-row {
+      background-color: var(--warn-bg);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: 'Fira Code', monospace;
+      background-color: #e9d5ff;
+      color: #581c87;
+    }
+
+    .badge-warn {
+      background-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    select, input[type="text"].inline-input {
+      font-family: 'Kanit', sans-serif;
+      font-size: 12.5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #e9d5ff;
+      background: #ffffff;
+      color: #3b0764;
+      outline: none;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    input[type="text"].inline-input {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+    }
+
+    .calc-row {
+      display: grid;
+      grid-template-columns: 1.2fr 2fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .warning-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      color: var(--warn-text);
+      font-size: 13px;
+    }
+
+    .empty-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 10px 0;
+      margin: 0;
+    }
+
+    .stats-pill {
+      font-size: 12px;
+      color: #6b21a8;
+      background: #f3e8ff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 400;
     }
   </style>
 </head>
@@ -217,341 +392,532 @@
 
 <div class="container">
   <div class="header">
-    <h2>🐾 Python & Odoo Tool Center 🐱</h2>
-    <p>แปลงรายชื่อ Field เป็น Python Code 🌸💜🐾</p>
+    <h2>🐾 Odoo XML-RPC Code Generator 🐱</h2>
+    <p>วางตารางจาก Excel ด้านบนเพื่อแยกเป็น 3 ช่องอัตโนมัติ แก้คำในช่องที่ 2 ได้ตามใจชอบ แล้วกด Generate ได้เลย 🌸💜💙</p>
   </div>
 
-  <div class="input-group">
-    <div class="input-field">
-      <label for="modelName">🐈‍⬛ ชื่อ Odoo Model ( Technical Name ):</label>
-      <input type="text" id="modelName" value="sale.order" placeholder="เช่น sale.order, crm.lead, res.partner">
+  <!-- Quick Paste Section -->
+  <div class="quick-paste-card">
+    <div class="quick-paste-header">
+      <label for="rawTableInput" style="margin: 0;">📋 วางตารางรวม 3 คอลัมน์จาก Excel / Sheets (คั่นด้วย Tab):</label>
+      <button type="button" class="btn-split" id="btnSplit">⤵️ แยกข้อมูลลง 3 ช่องด้านล่าง</button>
     </div>
-    <div class="input-field">
-      <label for="excelFileName">🎀 ตั้งชื่อไฟล์ Excel ปลายทาง:</label>
-      <input type="text" id="excelFileName" value="Sale_Order_Data.xlsx" placeholder="เช่น Sale_Order_Data.xlsx">
-    </div>
+    <textarea id="rawTableInput" placeholder="Technical Field Name (ชื่อในโค้ด)	Field Label (ชื่อหน้าจอ)	Field Type (ประเภทข้อมูล)
+__last_update	Last Modified on	datetime
+available_quantity	Available Quantity	float
+company_id	Company	many2one
+create_date	Created on	datetime
+create_uid	Created by	many2one
+display_name	Display Name	char
+id	ID	integer"></textarea>
   </div>
 
+  <!-- Input Section: 3 Separate Columns -->
   <div class="input-section">
-    <label for="input">🐾 วางรายชื่อ Field (แยกบรรทัด):</label>
-    <textarea id="input" placeholder="🐾 วางรายชื่อ Field ตรงนี้...
-name
-create_date
+    <div class="input-grid-3">
+      <div class="input-col">
+        <label for="inputField">🐈‍⬛ 1. ชื่อฟิลด์ (Field Name):</label>
+        <textarea id="inputField" placeholder="__last_update
+available_quantity
 company_id
-salesperson_ids
-amount_total"></textarea>
+create_date
+create_uid
+display_name
+id"></textarea>
+      </div>
+      <div class="input-col">
+        <label for="inputLabel">🏷️ 2. ชื่อแสดงคอลัมน์ (แก้ไขได้):</label>
+        <textarea id="inputLabel" placeholder="Last Modified on
+Available Quantity
+Company
+Created on
+Created by
+Display Name
+ID"></textarea>
+      </div>
+      <div class="input-col">
+        <label for="inputType">⚙️ 3. ประเภทฟิลด์ (Type):</label>
+        <textarea id="inputType" placeholder="datetime
+float
+many2one
+datetime
+many2one
+char
+integer"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-generate" id="btnGenerate">
+        ✨ Parse Table & Generate Python Code 🐾
+      </button>
+    </div>
   </div>
 
-  <button class="btn-generate" onclick="processData()">
-    ✨ Generate All Formats & Boilerplate 🐾
-  </button>
+  <!-- Warning Banner -->
+  <div id="warningBanner" class="warning-banner"></div>
 
-  <!-- Output 1: Python List -->
-  <div class="output-card">
-    <div class="output-header">
-      <span class="output-title">🐾 1. Python List Format</span>
-      <button class="btn-copy" onclick="copyResult('output1', this)">📋 Copy List</button>
+  <!-- Mapping & Dropdown Controls -->
+  <div class="section-card" id="mappingSection" style="display: none;">
+    <div class="section-header">
+      <span class="section-title">
+        🗂️ Mapping Logic & ตัวเลือกรูปแบบโค้ด
+        <span class="stats-pill" id="fieldStats">0 Fields</span>
+      </span>
+      <span class="empty-hint" style="padding:0;">ปรับ Dropdown เพื่อสลับรูปแบบโค้ดได้ทันที ✨</span>
     </div>
-    <div class="output-box" id="output1">ผลลัพธ์ List จะแสดงที่นี่...</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 22%;">Technical Name</th>
+            <th style="width: 22%;">Excel Label</th>
+            <th style="width: 16%;">Field Type</th>
+            <th style="width: 40%;">รูปแบบโค้ด Python</th>
+          </tr>
+        </thead>
+        <tbody id="mappingBody"></tbody>
+      </table>
+    </div>
   </div>
 
-  <!-- Output 2: Odoo Mapping -->
-  <div class="output-card">
-    <div class="output-header">
-      <span class="output-title">🧶 2. Odoo Data Mapping (formatted_data)</span>
-      <button class="btn-copy" onclick="copyResult('output2', this)">📋 Copy Dict</button>
+  <!-- Custom Calculated Fields -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-title">💡 Custom Calculated Fields (แทรกใน formatted_data โดยไม่เพิ่มใน fields_to_fetch)</span>
+      <button type="button" class="btn-add-calc" id="btnAddCalc">+ เพิ่มคอลัมน์คำนวณเอง</button>
     </div>
-    <div class="output-box" id="output2">ผลลัพธ์ Data Mapping จะแสดงที่นี่...</div>
+    <div id="calcContainer">
+      <p class="empty-hint">ยังไม่มีคอลัมน์คำนวณเอง กดปุ่ม "+ เพิ่มคอลัมน์คำนวณเอง" เพื่อเพิ่มได้ เช่น Label: <code>Price per unit</code> สูตร: <code>(row.get("price_total", 0.0) / row.get("product_uom_qty", 1)) if row.get("product_uom_qty") else 0.0</code></p>
+    </div>
   </div>
 
-  <!-- Output 3: Full Script Boilerplate (Overwrite Existing File) -->
-  <div class="output-card">
-    <div class="output-header">
-      <span class="output-title">🔄 3. Full Script (เขียนทับไฟล์เดิม)</span>
-      <button class="btn-copy" onclick="copyResult('output3', this)">📋 Copy Replace Script</button>
+  <!-- Output 1: fields_to_fetch -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-title">📦 1. fields_to_fetch</span>
+      <button type="button" class="btn-copy" id="btnCopyFields">📋 Copy fields_to_fetch</button>
     </div>
-    <div class="output-box" id="output3">ผลลัพธ์ Script เขียนทับไฟล์เดิมจะแสดงที่นี่...</div>
+    <div class="output-box" id="outputFields">ผลลัพธ์ fields_to_fetch จะแสดงที่นี่...</div>
   </div>
 
-  <!-- Output 4: Full Script Boilerplate (New Excel File) -->
-  <div class="output-card">
-    <div class="output-header">
-      <span class="output-title">✨ 4. Full Script (สร้าง/โหลดไฟล์ใหม่ปกติ - ไม่แทนที่ข้อมูลเดิม)</span>
-      <button class="btn-copy" onclick="copyResult('output4', this)">📋 Copy New File Script</button>
+  <!-- Output 2: formatted_data -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-title">🧶 2. formatted_data (for row in records:)</span>
+      <button type="button" class="btn-copy" id="btnCopyFormatted">📋 Copy formatted_data</button>
     </div>
-    <div class="output-box" id="output4">ผลลัพธ์ Script สร้างไฟล์ใหม่จะแสดงที่นี่...</div>
+    <div class="output-box" id="outputFormatted">ผลลัพธ์ formatted_data จะแสดงที่นี่...</div>
   </div>
 </div>
 
 <script>
-/* ================= HELPERS ================= */
+document.addEventListener('DOMContentLoaded', function () {
+  /* ================= MAPPING RULES ================= */
 
-function formatKeyName(field) {
-  const specialCases = {
-    'partner_id': 'Customer (Partner)',
-    'user_id': 'Salesperson (User)',
-    'team_id': 'Sales Team',
-    'partner_invoice_id': 'Partner Invoice'
+  const TYPE_OPTIONS = {
+    datetime: [
+      { label: 'วันที่อย่างเดียว (%d/%m/%Y)', expr: f => `pd.to_datetime(row.get("${f}"), errors="coerce").strftime("%d/%m/%Y") if row.get("${f}") else ""` },
+      { label: 'วันที่และเวลา 12 ชม. (%d/%m/%Y %I:%M %p)', expr: f => `pd.to_datetime(row.get("${f}"), errors="coerce").strftime("%d/%m/%Y %I:%M %p") if row.get("${f}") else ""` },
+      { label: 'วันที่และเวลา 24 ชม. (%d/%m/%Y %H:%M:%S)', expr: f => `pd.to_datetime(row.get("${f}"), errors="coerce").strftime("%d/%m/%Y %H:%M:%S") if row.get("${f}") else ""` },
+      { label: 'ค่าดิบจาก Odoo', expr: f => `row.get("${f}", "")` }
+    ],
+    date: [
+      { label: 'วัน/เดือน/ปี (%d/%m/%Y)', expr: f => `pd.to_datetime(row.get("${f}"), errors="coerce").strftime("%d/%m/%Y") if row.get("${f}") else ""` },
+      { label: 'ปี-เดือน-วัน (%Y-%m-%d)', expr: f => `pd.to_datetime(row.get("${f}"), errors="coerce").strftime("%Y-%m-%d") if row.get("${f}") else ""` },
+      { label: 'ค่าดิบจาก Odoo', expr: f => `row.get("${f}", "")` }
+    ],
+    many2one: [
+      { label: 'เอาเฉพาะชื่อ (get_m2o_name)', expr: f => `get_m2o_name(row.get("${f}"))` },
+      { label: 'เอาเฉพาะ ID', expr: f => `row.get("${f}")[0] if row.get("${f}") else ""` }
+    ],
+    char: [
+      { label: 'ข้อความปกติ (default)', expr: f => `row.get("${f}", "") or ""` }
+    ],
+    text: [
+      { label: 'ข้อความปกติ (default)', expr: f => `row.get("${f}", "") or ""` }
+    ],
+    selection: [
+      { label: 'ข้อความปกติ (default)', expr: f => `row.get("${f}", "") or ""` }
+    ],
+    html: [
+      { label: 'ล้าง HTML (clean_html)', expr: f => `clean_html(row.get("${f}", ""))` },
+      { label: 'ข้อความดิบ', expr: f => `row.get("${f}", "") or ""` }
+    ],
+    float: [
+      { label: 'ค่าปกติ (0.0)', expr: f => `row.get("${f}", 0.0)` },
+      { label: 'ปัดเศษ 2 ตำแหน่ง', expr: f => `round(row.get("${f}", 0.0) or 0.0, 2)` }
+    ],
+    monetary: [
+      { label: 'ค่าปกติ (0.0)', expr: f => `row.get("${f}", 0.0)` },
+      { label: 'ปัดเศษ 2 ตำแหน่ง', expr: f => `round(row.get("${f}", 0.0) or 0.0, 2)` }
+    ],
+    integer: [
+      { label: 'จำนวนเต็ม (0)', expr: f => `row.get("${f}", 0)` }
+    ],
+    boolean: [
+      { label: 'ค่าว่างถ้า False', expr: f => `row.get("${f}", "")` },
+      { label: 'True / False', expr: f => `row.get("${f}", False)` },
+      { label: 'ข้อความ "Yes" / "No"', expr: f => `"Yes" if row.get("${f}") else "No"` }
+    ],
+    one2many: [
+      { label: 'แปลง list คั่นด้วยลูกน้ำ', expr: f => `", ".join(map(str, row.get("${f}"))) if row.get("${f}") else ""` },
+      { label: 'นับจำนวนรายการ (len)', expr: f => `len(row.get("${f}") or [])` }
+    ],
+    many2many: [
+      { label: 'แปลง list คั่นด้วยลูกน้ำ', expr: f => `", ".join(map(str, row.get("${f}"))) if row.get("${f}") else ""` },
+      { label: 'นับจำนวนรายการ (len)', expr: f => `len(row.get("${f}") or [])` }
+    ],
+    many2one_reference: [
+      { label: 'ข้อความปกติ (default)', expr: f => `row.get("${f}", "") or ""` }
+    ],
+    binary: [
+      { label: 'สถานะ "Has File" / "" (กัน Excel พัง)', expr: f => `"Has File" if row.get("${f}") else ""` },
+      { label: 'ค่าดิบจาก Odoo', expr: f => `row.get("${f}", "") or ""` }
+    ]
   };
 
-  if (specialCases[field]) return specialCases[field];
+  const KNOWN_TYPES = new Set(Object.keys(TYPE_OPTIONS));
 
-  let cleanName = field;
-  if (cleanName.endsWith('_ids')) {
-    cleanName = cleanName.slice(0, -4);
-  } else if (cleanName.endsWith('_id')) {
-    cleanName = cleanName.slice(0, -3);
-  }
+  /* ================= STATE ================= */
 
-  return cleanName
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, char => char.toUpperCase());
-}
+  let parsedFields = [];
+  let calcFields = [];
+  let calcIdCounter = 0;
 
-function formatOdooValue(field) {
-  if (field.endsWith('_ids')) {
-    return `str(row.get('${field}', ''))`;
-  } else if (field.endsWith('_id')) {
-    return `get_m2o_name(row.get('${field}'))`;
-  } else if (field.startsWith('amount_') || field.startsWith('price_') || field.startsWith('qty_') || field.endsWith('_qty')) {
-    return `row.get('${field}', 0.0)`;
-  } else {
-    return `row.get('${field}', '')`;
-  }
-}
+  /* ================= HELPERS ================= */
 
-/* ================= MAIN ================= */
+  function isIgnoredRow(field, label, typeRaw) {
+    const fLower = field.toLowerCase();
+    const lLower = label.toLowerCase();
+    const tLower = typeRaw.toLowerCase();
 
-function processData() {
-  const raw = document.getElementById("input").value;
-  const modelName = document.getElementById("modelName").value.trim() || 'sale.order';
-  let excelFileName = document.getElementById("excelFileName").value.trim() || 'Odoo_Data.xlsx';
-  
-  if (!excelFileName.endsWith('.xlsx')) {
-    excelFileName += '.xlsx';
-  }
-
-  const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
-
-  if (!lines.length) {
-    document.getElementById("output1").innerText = "🐾 กรุณากรอกข้อมูลอย่างน้อย 1 บรรทัดครับเหมียว~";
-    document.getElementById("output2").innerText = "🐾 กรุณากรอกข้อมูลอย่างน้อย 1 บรรทัดครับเหมียว~";
-    document.getElementById("output3").innerText = "🐾 กรุณากรอกข้อมูลอย่างน้อย 1 บรรทัดครับเหมียว~";
-    document.getElementById("output4").innerText = "🐾 กรุณากรอกข้อมูลอย่างน้อย 1 บรรทัดครับเหมียว~";
-    return;
-  }
-
-  const fieldCount = lines.length;
-
-  // --- Format 1: Python List ---
-  const formattedList = lines.map(item => `            '${item}',`).join('\n');
-  const result1 = `[\n${formattedList}\n] #ทั้งหมด ${fieldCount} Field`;
-
-  // --- Format 2: Odoo Mapping ---
-  const formattedDict = lines.map(item => {
-    const label = formatKeyName(item);
-    const valueExpr = formatOdooValue(item);
-    return `        "${label}": ${valueExpr},`;
-  }).join('\n');
-
-  const result2 = `formatted_data.append({\n${formattedDict}\n}) #ทั้งหมด ${fieldCount} Field`;
-
-  // --- Header ส่วนกลางสำหรับ Full Script ---
-  const scriptHeader = `import xmlrpc.client
-import pandas as pd
-import openpyxl
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-from openpyxl.utils import get_column_letter
-
-# ==========================================
-# 1. ตั้งค่าการเชื่อมต่อ Odoo
-# ==========================================
-url = "https://ibcon.odooportal.com"
-db = ""        # ใส่ DB ของคุณ
-username = ""  # ใส่ Username
-password = ""  # ใส่ Password
-
-common = xmlrpc.client.ServerProxy(f"{url}/xmlrpc/2/common")
-uid = common.authenticate(db, username, password, {})
-
-if not uid:
-    print("❌ เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ DB, Username หรือ Password")
-    exit()
-
-models = xmlrpc.client.ServerProxy(f"{url}/xmlrpc/2/object")
-
-# ==========================================
-# 2. ดึงข้อมูล Odoo
-# ==========================================
-print("⏳ กำลังดึงข้อมูลจาก Odoo...")
-
-records = models.execute_kw(
-    db, uid, password,
-    '${modelName}',
-    'search_read',
-    [],
-    {
-        'fields': [
-${formattedList}
-        ],
-        'limit': False
+    if (
+      tLower.includes('field type') ||
+      tLower.includes('ประเภทข้อมูล') ||
+      fLower.includes('technical field name') ||
+      fLower === 'field name'
+    ) {
+      return true;
     }
-)
 
-print(f"📦 ดึงข้อมูลได้ทั้งหมด: {len(records)} รายการ")
+    if (!field || fLower === 'null' || tLower === 'null' || lLower === 'null') {
+      return true;
+    }
 
-# ==========================================
-# 3. จัดการข้อมูล Many2one / Data Formatting
-# ==========================================
-formatted_data = []
+    return false;
+  }
 
-def get_m2o_name(field_value):
-    if field_value and isinstance(field_value, (list, tuple)) and len(field_value) > 1:
-        return field_value[1]
-    return ""
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
 
-for row in records:
-    formatted_data.append({
-${formattedDict}
-    })
+  /* ================= SPLIT RAW TABLE ================= */
 
-df = pd.DataFrame(formatted_data)
-output_file = r"D:\\Output From Python\\${excelFileName}"
-sheet_name = 'Odoo Report'`;
+  function splitRawTable() {
+    const raw = document.getElementById('rawTableInput').value;
+    const lines = raw.split(/\r?\n/);
 
-  // --- Format 3: Full Python Script (Overwrite / Replace Data) ---
-  const script3 = `${scriptHeader}
+    const fields = [];
+    const labels = [];
+    const types = [];
+    let skipped = 0;
 
-# ==========================================
-# 4. อัปเดตข้อมูลลงไฟล์เดิม (เขียนทับแถวที่ 2 เป็นต้นไป - ปลอดภัยต่อ Power Query)
-# ==========================================
-print("⏳ กำลังอัปเดตข้อมูลลงไฟล์เดิม...")
+    for (const line of lines) {
+      if (!line.trim()) continue;
 
-header_font = Font(name='Calibri', size=11, bold=True, color='FFFFFF')
-header_fill = PatternFill(start_color='1F4E78', end_color='1F4E78', fill_type='solid')
-thin_border = Border(
-    left=Side(style='thin', color='D9D9D9'),
-    right=Side(style='thin', color='D9D9D9'),
-    top=Side(style='thin', color='D9D9D9'),
-    bottom=Side(style='thin', color='D9D9D9')
-)
+      const cols = line.split('\t').map(c => c.trim());
+      const field = cols[0] || '';
+      const label = cols[1] || field;
+      const typeRaw = cols[2] || '';
 
-try:
-    wb = openpyxl.load_workbook(output_file)
-    if sheet_name in wb.sheetnames:
-        worksheet = wb[sheet_name]
-        if worksheet.max_row > 1:
-            worksheet.delete_rows(2, worksheet.max_row)
-    else:
-        worksheet = wb.create_sheet(title=sheet_name)
-        worksheet.append(list(df.columns))
+      if (isIgnoredRow(field, label, typeRaw)) {
+        skipped++;
+        continue;
+      }
 
-except FileNotFoundError:
-    wb = openpyxl.Workbook()
-    worksheet = wb.active
-    worksheet.title = sheet_name
-    worksheet.append(list(df.columns))
+      fields.push(field);
+      labels.push(label);
+      types.push(typeRaw);
+    }
 
-worksheet.views.sheetView[0].showGridLines = True
+    document.getElementById('inputField').value = fields.join('\n');
+    document.getElementById('inputLabel').value = labels.join('\n');
+    document.getElementById('inputType').value = types.join('\n');
 
-for cell in worksheet[1]:
-    cell.font = header_font
-    cell.fill = header_fill
-    cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    const warnBanner = document.getElementById('warningBanner');
+    if (skipped > 0) {
+      warnBanner.innerHTML = `⤵️ แยกข้อมูลลง 3 ช่องเรียบร้อยแล้ว! (ข้ามหัวตาราง/ค่าว่าง/null <b>${skipped}</b> บรรทัด) สามารถแก้คำในช่องที่ 2 ได้เลย แล้วกด <b>Parse Table & Generate Python Code</b>`;
+      warnBanner.style.display = 'block';
+    } else if (fields.length > 0) {
+      warnBanner.innerHTML = `⤵️ แยกข้อมูลลง 3 ช่องเรียบร้อยแล้ว! สามารถแก้คำในช่องที่ 2 ได้เลย แล้วกด <b>Parse Table & Generate Python Code</b>`;
+      warnBanner.style.display = 'block';
+    }
+  }
 
-for row_idx, row_data in enumerate(df.itertuples(index=False), start=2):
-    for col_idx, value in enumerate(row_data, start=1):
-        cell = worksheet.cell(row=row_idx, column=col_idx, value=value)
-        cell.border = thin_border
+  /* ================= PARSE & GENERATE ================= */
 
-for col in worksheet.columns:
-    max_len = 0
-    col_letter = get_column_letter(col[0].column)
-    
-    for cell in col:
-        cell.border = thin_border
-        if cell.value is not None:
-            cell_len = len(str(cell.value))
-            if cell_len > max_len:
-                max_len = cell_len
+  function parseAndGenerate() {
+    const fieldLines = document.getElementById('inputField').value.split(/\r?\n/);
+    const labelLines = document.getElementById('inputLabel').value.split(/\r?\n/);
+    const typeLines  = document.getElementById('inputType').value.split(/\r?\n/);
 
-    worksheet.column_dimensions[col_letter].width = max(max_len + 4, 12)
+    const maxLen = Math.max(fieldLines.length, labelLines.length, typeLines.length);
 
-wb.save(output_file)
-print(f"🎉 เสร็จเรียบร้อย! ข้อมูล {len(df)} แถว ถูกเขียนทับลงไฟล์เดิมที่: {output_file}")`;
+    parsedFields = [];
+    let ignoredCount = 0;
+    let unknownCount = 0;
 
-  // --- Format 4: Full Python Script (Create New / Export Clean File) ---
-  const script4 = `${scriptHeader}
+    for (let i = 0; i < maxLen; i++) {
+      const field   = (fieldLines[i] || '').trim();
+      const label   = (labelLines[i] || '').trim() || field;
+      const typeRaw = (typeLines[i]  || '').trim();
 
-# ==========================================
-# 4. สร้างและบันทึกเป็นไฟล์ Excel ใหม่ (Normal Export)
-# ==========================================
-print("⏳ กำลังสร้างไฟล์ Excel ใหม่...")
+      if (!field && !label && !typeRaw) continue;
 
-wb = openpyxl.Workbook()
-worksheet = wb.active
-worksheet.title = sheet_name
+      if (isIgnoredRow(field, label, typeRaw)) {
+        ignoredCount++;
+        continue;
+      }
 
-# เปิดแสดง Gridlines
-worksheet.views.sheetView[0].showGridLines = True
+      const normalizedType = typeRaw.toLowerCase();
+      const isUnknown = !KNOWN_TYPES.has(normalizedType);
+      if (isUnknown) unknownCount++;
 
-header_font = Font(name='Calibri', size=11, bold=True, color='FFFFFF')
-header_fill = PatternFill(start_color='1F4E78', end_color='1F4E78', fill_type='solid')
-thin_border = Border(
-    left=Side(style='thin', color='D9D9D9'),
-    right=Side(style='thin', color='D9D9D9'),
-    top=Side(style='thin', color='D9D9D9'),
-    bottom=Side(style='thin', color='D9D9D9')
-)
+      parsedFields.push({
+        field,
+        label,
+        type: typeRaw || '(blank)',
+        normalizedType: isUnknown ? 'unknown' : normalizedType,
+        optionIndex: 0,
+        isUnknown
+      });
+    }
 
-# 1. ใส่ Header (แถวที่ 1)
-worksheet.append(list(df.columns))
-for cell in worksheet[1]:
-    cell.font = header_font
-    cell.fill = header_fill
-    cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    const warnBanner = document.getElementById('warningBanner');
+    const messages = [];
+    if (ignoredCount > 0) {
+      messages.push(`🧹 ข้ามบรรทัดหัวตาราง/ค่าว่าง/null อัตโนมัติ <b>${ignoredCount}</b> บรรทัด`);
+    }
+    if (unknownCount > 0) {
+      messages.push(`⚠️ พบ Field Type ที่ไม่ใช่มาตรฐาน Odoo <b>${unknownCount}</b> รายการ (ไฮไลต์สีเหลือง) ระบบจะใช้ <code>row.get("{field}", "") or ""</code> ให้ชั่วคราว กรุณาตรวจสอบอีกครั้ง`);
+    }
 
-# 2. ใส่ข้อมูล Data Rows
-for row in df.itertuples(index=False):
-    worksheet.append(list(row))
+    if (messages.length > 0) {
+      warnBanner.innerHTML = messages.join('<br>');
+      warnBanner.style.display = 'block';
+    } else {
+      warnBanner.style.display = 'none';
+    }
 
-# 3. จัดสไตล์ขอบและขยายคอลัมน์อัตโนมัติ
-for col in worksheet.columns:
-    max_len = 0
-    col_letter = get_column_letter(col[0].column)
-    
-    for cell in col:
-        cell.border = thin_border
-        if cell.value is not None:
-            cell_len = len(str(cell.value))
-            if cell_len > max_len:
-                max_len = cell_len
+    renderMappingTable();
+    generateOutputs();
+  }
 
-    worksheet.column_dimensions[col_letter].width = max(max_len + 4, 12)
+  /* ================= RENDER MAPPING TABLE ================= */
 
-# บันทึกไฟล์ใหม่
-wb.save(output_file)
-print(f"🎉 เสร็จเรียบร้อย! สร้างไฟล์ Excel ใหม่จำนวน {len(df)} แถว ไว้ที่: {output_file}")`;
+  function renderMappingTable() {
+    const section = document.getElementById('mappingSection');
+    const tbody = document.getElementById('mappingBody');
+    const stats = document.getElementById('fieldStats');
 
-  document.getElementById("output1").innerText = result1;
-  document.getElementById("output2").innerText = result2;
-  document.getElementById("output3").innerText = script3;
-  document.getElementById("output4").innerText = script4;
-}
+    if (!parsedFields.length) {
+      section.style.display = 'none';
+      return;
+    }
 
-function copyResult(elementId, btnElement) {
-  const outputText = document.getElementById(elementId).innerText;
-  
-  if (!outputText || outputText.startsWith("ผลลัพธ์") || outputText.startsWith("🐾")) return;
+    section.style.display = 'block';
+    stats.innerText = `${parsedFields.length} Fields`;
+    tbody.innerHTML = '';
 
-  navigator.clipboard.writeText(outputText).then(() => {
-    const originalText = btnElement.innerText;
-    btnElement.innerText = "✅ Copied! 🐾";
-    setTimeout(() => {
-      btnElement.innerText = originalText;
-    }, 1500);
+    parsedFields.forEach((item, idx) => {
+      const tr = document.createElement('tr');
+      if (item.isUnknown) tr.classList.add('warn-row');
+
+      const tdField = document.createElement('td');
+      tdField.style.fontFamily = "'Fira Code', monospace";
+      tdField.style.fontSize = '12px';
+      tdField.textContent = item.field;
+
+      const tdLabel = document.createElement('td');
+      tdLabel.textContent = item.label;
+
+      const tdType = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = item.isUnknown ? 'badge badge-warn' : 'badge';
+      badge.textContent = item.isUnknown ? `⚠️ ${item.type}` : item.type;
+      tdType.appendChild(badge);
+
+      const tdOpt = document.createElement('td');
+      if (item.isUnknown) {
+        tdOpt.innerHTML = `<span style="color:#854d0e;font-size:12px;">Fallback: <code>row.get("${escapeHtml(item.field)}", "") or ""</code></span>`;
+      } else {
+        const options = TYPE_OPTIONS[item.normalizedType];
+        if (options.length === 1) {
+          tdOpt.innerHTML = `<span style="font-size:12px;color:#4c1d95;">${options[0].label}</span>`;
+        } else {
+          const select = document.createElement('select');
+          options.forEach((opt, optIdx) => {
+            const optionEl = document.createElement('option');
+            optionEl.value = optIdx;
+            optionEl.textContent = `${optIdx + 1}. ${opt.label}`;
+            if (optIdx === item.optionIndex) optionEl.selected = true;
+            select.appendChild(optionEl);
+          });
+          select.addEventListener('change', (e) => {
+            parsedFields[idx].optionIndex = parseInt(e.target.value, 10);
+            generateOutputs();
+          });
+          tdOpt.appendChild(select);
+        }
+      }
+
+      tr.appendChild(tdField);
+      tr.appendChild(tdLabel);
+      tr.appendChild(tdType);
+      tr.appendChild(tdOpt);
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ================= CUSTOM CALCULATED FIELDS ================= */
+
+  function addCalcField() {
+    calcIdCounter++;
+    calcFields.push({ id: calcIdCounter, label: '', formula: '' });
+    renderCalcFields();
+    generateOutputs();
+  }
+
+  function removeCalcField(id) {
+    calcFields = calcFields.filter(c => c.id !== id);
+    renderCalcFields();
+    generateOutputs();
+  }
+
+  function updateCalcField(id, key, value) {
+    const target = calcFields.find(c => c.id === id);
+    if (target) {
+      target[key] = value;
+      generateOutputs();
+    }
+  }
+
+  function renderCalcFields() {
+    const container = document.getElementById('calcContainer');
+    container.innerHTML = '';
+
+    if (calcFields.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'empty-hint';
+      p.innerHTML = 'ยังไม่มีคอลัมน์คำนวณเอง กดปุ่ม "+ เพิ่มคอลัมน์คำนวณเอง" เพื่อเพิ่มได้ เช่น Label: <code>Price per unit</code> สูตร: <code>(row.get("price_total", 0.0) / row.get("product_uom_qty", 1)) if row.get("product_uom_qty") else 0.0</code>';
+      container.appendChild(p);
+      return;
+    }
+
+    calcFields.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'calc-row';
+
+      const labelInput = document.createElement('input');
+      labelInput.type = 'text';
+      labelInput.className = 'inline-input';
+      labelInput.placeholder = 'ชื่อคอลัมน์ (เช่น Price per unit)';
+      labelInput.value = c.label;
+      labelInput.addEventListener('input', (e) => updateCalcField(c.id, 'label', e.target.value));
+
+      const formulaInput = document.createElement('input');
+      formulaInput.type = 'text';
+      formulaInput.className = 'inline-input';
+      formulaInput.placeholder = 'สูตร Python (เช่น row.get("price_total", 0) / row.get("product_uom_qty", 1))';
+      formulaInput.value = c.formula;
+      formulaInput.addEventListener('input', (e) => updateCalcField(c.id, 'formula', e.target.value));
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove';
+      removeBtn.textContent = 'ลบ';
+      removeBtn.addEventListener('click', () => removeCalcField(c.id));
+
+      row.appendChild(labelInput);
+      row.appendChild(formulaInput);
+      row.appendChild(removeBtn);
+      container.appendChild(row);
+    });
+  }
+
+  /* ================= GENERATE PYTHON OUTPUTS ================= */
+
+  function getPythonExpr(item) {
+    if (item.isUnknown) {
+      return `row.get("${item.field}", "") or ""`;
+    }
+    const options = TYPE_OPTIONS[item.normalizedType];
+    const chosen = options[item.optionIndex] || options[0];
+    return chosen.expr(item.field);
+  }
+
+  function generateOutputs() {
+    const outFieldsEl = document.getElementById('outputFields');
+    const outFormattedEl = document.getElementById('outputFormatted');
+
+    if (!parsedFields.length) {
+      const msg = '🐾 กรุณาวางข้อมูลใน 3 ช่องด้านบนแล้วกดปุ่ม Generate ครับเหมียว~';
+      outFieldsEl.innerText = msg;
+      outFormattedEl.innerText = msg;
+      return;
+    }
+
+    const listItems = parsedFields.map(item => `    "${item.field}",`).join('\n');
+    const fieldsCode = `fields_to_fetch = [\n${listItems}\n]  # ทั้งหมด ${parsedFields.length} Field`;
+
+    const dictLines = parsedFields.map(item => {
+      const expr = getPythonExpr(item);
+      return `        "${item.label}": ${expr},`;
+    });
+
+    const activeCalcs = calcFields.filter(c => c.label.trim() && c.formula.trim());
+    activeCalcs.forEach(c => {
+      dictLines.push(`        "${c.label.trim()}": ${c.formula.trim()},  # Custom Calculated`);
+    });
+
+    const formattedCode = `formatted_data = []\nfor row in records:\n    formatted_data.append({\n${dictLines.join('\n')}\n    })`;
+
+    outFieldsEl.innerText = fieldsCode;
+    outFormattedEl.innerText = formattedCode;
+  }
+
+  /* ================= COPY ================= */
+
+  function copyResult(elementId, btnElement) {
+    const outputText = document.getElementById(elementId).innerText;
+    if (!outputText || outputText.startsWith('ผลลัพธ์') || outputText.startsWith('🐾')) return;
+
+    navigator.clipboard.writeText(outputText).then(() => {
+      const originalText = btnElement.innerText;
+      btnElement.innerText = '✅ Copied! 🐾';
+      setTimeout(() => {
+        btnElement.innerText = originalText;
+      }, 1500);
+    });
+  }
+
+  /* ================= BIND EVENTS ================= */
+
+  document.getElementById('btnSplit').addEventListener('click', splitRawTable);
+  document.getElementById('btnGenerate').addEventListener('click', parseAndGenerate);
+  document.getElementById('btnAddCalc').addEventListener('click', addCalcField);
+  document.getElementById('btnCopyFields').addEventListener('click', function () {
+    copyResult('outputFields', this);
   });
-}
+  document.getElementById('btnCopyFormatted').addEventListener('click', function () {
+    copyResult('outputFormatted', this);
+  });
+});
 </script>
 
 </body>
